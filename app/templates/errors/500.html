@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error — TerraVeda AI{% endblock %}
+
+{% block content %}
+<section class="error-section">
+  <div class="container" style="max-width: 560px;">
+    <div class="error-code">500</div>
+    <h1 class="section-title" style="margin-bottom: var(--space-3);">Something Went Wrong</h1>
+    <p class="section-subtitle" style="margin-bottom: var(--space-6);">
+      An unexpected server issue occurred while preparing this view. Please return to the home page and try again.
+    </p>
+    <a href="{{ url_for('main.landing') }}" class="btn btn--primary">Return to Landing Page</a>
+  </div>
+</section>
+{% endblock %}

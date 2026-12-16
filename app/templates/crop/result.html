@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ crop_details.display_name }} Recommendation — TerraVeda AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/crop.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="crop-page">
+  <div class="container">
+    <div class="page-intro">
+      <div>
+        <span class="eyebrow">Analysis Report &middot; {{ created_label }}</span>
+        <h1 class="page-intro__title">Crop Recommendation Result</h1>
+      </div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta btn--sm">New Prediction</a>
+        <a href="{{ url_for('crop.history') }}" class="btn btn--ghost btn--sm">Prediction History</a>
+        <a href="{{ url_for('crop.dashboard') }}" class="btn btn--ghost btn--sm">Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Editorial Spotlight Card -->
+    <article class="result-spotlight">
+      <div class="specimen-frame">
+        <img
+          src="{{ url_for('static', filename=crop_details.image_path) }}"
+          alt="Botanical specimen illustration for {{ crop_details.display_name }}"
+        />
+        <div class="specimen-caption">
+          <span>{{ crop_details.category }}</span>
+          <span>Dataset Samples: {{ crop_details.sample_count }}</span>
+        </div>
+      </div>
+
+      <div class="result-body">
+        <div class="result-badges">
+          <span class="pill pill--lavender tabular-nums">
+            Model Confidence: {{ prediction.confidence_pct }}%
+          </span>
+          <span class="pill pill--sage tabular-nums">
+            Profile Alignment: {{ guidance.optimal_count }}/{{ guidance.total_parameters }} Parameters Optimal
+          </span>
+        </div>
+
+        <h2 class="result-crop-title">{{ crop_details.display_name }}</h2>
+        <div class="result-botanical">{{ crop_details.botanical_name }}</div>
+        <p class="result-summary">{{ crop_details.summary }}</p>
+
+        <div class="result-meta-grid">
+          <div class="result-meta-tile">
+            <span class="result-meta-tile__label">Growing Season</span>
+            <span class="result-meta-tile__val">{{ crop_details.season }}</span>
+          </div>
+          <div class="result-meta-tile">
+            <span class="result-meta-tile__label">Preferred Soil</span>
+            <span class="result-meta-tile__val">{{ crop_details.soil_type }}</span>
+          </div>
+          <div class="result-meta-tile">
+            <span class="result-meta-tile__label">Category</span>
+            <span class="result-meta-tile__val">{{ crop_details.category }}</span>
+          </div>
+        </div>
+
+        {% if prediction.distribution_notes %}
+          <div class="extrapolation-note" role="note">
+            <strong>Dataset Range Note:</strong>
+            {% for note in prediction.distribution_notes %}
+              <div>{{ note }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </article>
+
+    <!-- Interactive Chart.js Visualizations -->
+    <div class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-card__header">
+          <h3 class="chart-card__title">Soil &amp; Climate Profile Comparison</h3>
+          <p class="chart-card__sub">
+            Normalized alignment of your 7 inputs compared with {{ crop_details.display_name }}'s dataset mean (hover for exact units).
+          </p>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="soilRadarChart" aria-label="Soil and climate radar comparison chart"></canvas>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-card__header">
+          <h3 class="chart-card__title">Random Forest Probability Distribution</h3>
+          <p class="chart-card__sub">
+            Genuine class confidence scores from the 100-tree ensemble across top crop candidates.
+          </p>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="probabilityBarChart" aria-label="Random Forest probability distribution chart"></canvas>
+        </div>
+      </article>
+    </div>
+
+    <!-- 7-Parameter Input Summary -->
+    <div style="margin-bottom: var(--space-4);">
+      <span class="eyebrow">Input Summary</span>
+      <h2 class="section-title" style="font-size: var(--text-2xl);">Entered Field Readings vs. Ideal Crop Core</h2>
+    </div>
+
+    <div class="comparison-grid tabular-nums">
+      {% for item in guidance.comparison %}
+        <article class="metric-compare-card">
+          <div class="metric-compare-card__top">
+            <span class="metric-compare-card__label">{{ item.label }}</span>
+            <span class="status-badge status-badge--{{ item.status }}">
+              {% if item.status == "optimal" %}Optimal{% elif item.status == "low" %}Below Core{% else %}Above Core{% endif %}
+            </span>
+          </div>
+          <div class="metric-compare-card__val">
+            {{ item.user_value }} <span style="font-size: 0.95rem; font-weight: 500; color: var(--ink-muted);">{{ item.unit }}</span>
+          </div>
+          <div class="metric-compare-card__ideal">
+            Core range: {{ item.ideal_low }}–{{ item.ideal_high }} {{ item.unit }}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- Actionable Agricultural Suggestions -->
+    <div style="margin-bottom: var(--space-4);">
+      <span class="eyebrow">Agronomic Guidance</span>
+      <h2 class="section-title" style="font-size: var(--text-2xl);">Tailored Farming Suggestions for {{ crop_details.display_name }}</h2>
+    </div>
+
+    <div class="suggestions-grid">
+      {% for item in guidance.suggestions %}
+        <article class="advice-card advice-card--{{ item.status }}">
+          <div class="advice-card__top">
+            <span class="advice-card__cat">{{ item.category }}</span>
+            <span class="status-badge status-badge--{{ item.status }}">
+              {% if item.status == "optimal" %}Optimal{% elif item.status == "low" %}Low{% else %}High{% endif %}
+            </span>
+          </div>
+          <h3 class="advice-card__title">{{ item.title }}</h3>
+          <p class="advice-card__msg">{{ item.message }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script id="chart-payload" type="application/json">{{ chart_payload | tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

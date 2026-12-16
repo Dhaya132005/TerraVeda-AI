@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+{% from "components/_botanical_accents.html" import botanical_branch_watermark %}
+
+{% block title %}TerraVeda AI — Botanical Crop Intelligence{% endblock %}
+
+{% block content %}
+  <!-- ===================================================================
+       HERO SECTION
+       =================================================================== -->
+  <section class="hero">
+    {{ botanical_branch_watermark() }}
+    <div class="container hero__grid">
+      <div class="reveal">
+        <span class="eyebrow eyebrow--ai">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+          </svg>
+          Random Forest Precision Agronomy
+        </span>
+
+        <h1 class="hero__title">
+          Cultivate the <em>Right Crop</em> for Every Acre of Living Soil.
+        </h1>
+
+        <p class="hero__desc">
+          An AI-powered crop recommendation platform that evaluates seven soil nutrient and climate parameters to guide farmers toward resilient, high-yield harvests.
+        </p>
+
+        <div class="hero__cta">
+          <a
+            href="{{ url_for('crop.predict') if current_user else url_for('auth.register') }}"
+            class="btn btn--terracotta"
+          >
+            {{ "Predict Optimal Crop" if current_user else "Get Started" }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+          <a href="#ml-engine" class="btn btn--ghost">Explore the AI Model</a>
+        </div>
+
+        <div class="hero__stats tabular-nums">
+          <div>
+            <div class="hero__stat-val">{{ ml_summary.crop_count }}</div>
+            <div class="hero__stat-label">Verified Crop Classes</div>
+          </div>
+          <div>
+            <div class="hero__stat-val">{{ ml_summary.feature_count }}</div>
+            <div class="hero__stat-label">Soil &amp; Climate Inputs</div>
+          </div>
+          <div>
+            <div class="hero__stat-val">{{ ml_summary.test_accuracy_pct }}%</div>
+            <div class="hero__stat-label">Holdout Test Accuracy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__media reveal">
+        <div class="hero__frame">
+          <img
+            src="{{ url_for('static', filename='images/hero/hero-terrace.jpg') }}"
+            alt="Sunlit terraced agricultural fields with sage foliage and rich soil at golden hour"
+            class="hero__img"
+          />
+        </div>
+
+        <aside class="hero__telemetry" aria-label="Sample soil telemetry snapshot">
+          <div class="telemetry__top">
+            <span class="telemetry__title">Model Snapshot</span>
+            <span class="pill pill--lavender">Verified ML</span>
+          </div>
+          <div class="telemetry__crop">Rice &middot; Oryza sativa</div>
+          <div class="telemetry__metrics tabular-nums">
+            <div class="telemetry__metric">
+              <span>N-P-K</span>
+              <strong>90-42-43</strong>
+            </div>
+            <div class="telemetry__metric">
+              <span>Soil pH</span>
+              <strong>6.5</strong>
+            </div>
+            <div class="telemetry__metric">
+              <span>Rainfall</span>
+              <strong>203 mm</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       PROJECT INTRODUCTION
+       =================================================================== -->
+  <section id="overview" class="intro-band">
+    <div class="container intro-band__grid">
+      <div class="intro-band__media reveal">
+        <img
+          src="{{ url_for('static', filename='images/hero/soil-telemetry-still-life.jpg') }}"
+          alt="Soil samples in ceramic bowls alongside fresh crop seedlings and brass soil testing instruments"
+        />
+      </div>
+
+      <div class="reveal">
+        <span class="eyebrow">Project Introduction</span>
+        <h2 class="section-title">Bridging Soil Science &amp; Applied Machine Learning.</h2>
+        <p class="section-subtitle">
+          Choosing an unsuitable crop wastes water, fertilizer, and an entire growing season. TerraVeda AI empowers farmers with accessible, data-driven recommendations derived directly from real soil composition and regional climate readings.
+        </p>
+
+        <div class="intro-band__points">
+          <div class="intro-point">
+            <h3 class="intro-point__title">Macronutrient Profiling</h3>
+            <p class="intro-point__text">Evaluates Nitrogen (N), Phosphorus (P), and Potassium (K) ratios side by side.</p>
+          </div>
+          <div class="intro-point">
+            <h3 class="intro-point__title">Climate Sensitivity</h3>
+            <p class="intro-point__text">Accounts for ambient temperature, humidity, and seasonal rainfall patterns.</p>
+          </div>
+          <div class="intro-point">
+            <h3 class="intro-point__title">Soil Acidity Balance</h3>
+            <p class="intro-point__text">Measures soil pH compatibility to protect root nutrient absorption.</p>
+          </div>
+          <div class="intro-point">
+            <h3 class="intro-point__title">Transparent Guidance</h3>
+            <p class="intro-point__text">Pairs each recommendation with dataset-backed optimal ranges and next steps.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       HOW IT WORKS
+       =================================================================== -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-header section-header--center reveal">
+        <span class="eyebrow">How It Works</span>
+        <h2 class="section-title">From Soil Test to Harvest Clarity in Three Steps.</h2>
+        <p class="section-subtitle">
+          Designed for simplicity in the field while backed by a rigorous Scikit-learn classification pipeline underneath.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="card step-card reveal">
+          <div class="step-card__num tabular-nums">01</div>
+          <h3 class="step-card__title">Enter Soil &amp; Weather Readings</h3>
+          <p class="step-card__desc">
+            Input your seven field measurements—Nitrogen, Phosphorus, Potassium, Temperature, Humidity, Soil pH, and Rainfall—with clear unit prompts and instant range validation.
+          </p>
+          <div class="step-card__tags">
+            <span class="pill pill--sand">7 Parameters</span>
+            <span class="pill pill--sage">Live Validation</span>
+          </div>
+        </article>
+
+        <article class="card step-card reveal">
+          <div class="step-card__num tabular-nums">02</div>
+          <h3 class="step-card__title">Random Forest Ensemble Evaluation</h3>
+          <p class="step-card__desc">
+            Our trained Random Forest Classifier routes your readings through 100 independent decision trees to evaluate non-linear thresholds across 22 crop profiles.
+          </p>
+          <div class="step-card__tags">
+            <span class="pill pill--lavender">100 Decision Trees</span>
+            <span class="pill pill--sage">Genuine Probabilities</span>
+          </div>
+        </article>
+
+        <article class="card step-card reveal">
+          <div class="step-card__num tabular-nums">03</div>
+          <h3 class="step-card__title">Review Crop &amp; Agronomy Advice</h3>
+          <p class="step-card__desc">
+            Receive the recommended crop, genuine confidence score, comparison against ideal soil profiles, and tailored suggestions—automatically archived to your history.
+          </p>
+          <div class="step-card__tags">
+            <span class="pill pill--sand">Crop Profile</span>
+            <span class="pill pill--lavender">Saved History</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       FEATURES SECTION
+       =================================================================== -->
+  <section id="features" class="section section--paper">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow">Platform Capabilities</span>
+        <h2 class="section-title">Crafted for Clarity, Built for Real Agricultural Decisions.</h2>
+        <p class="section-subtitle">
+          Every module is purposefully structured so farmers move smoothly from field testing to informed cultivation planning.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="card reveal">
+          <div class="feature-card__icon feature-card__icon--sage" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Farmer Accounts &amp; Profiles</h3>
+          <p class="feature-card__text">
+            Dedicated registration and password-hashed authentication keep each farmer's predictions and profile securely organized.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="feature-card__icon feature-card__icon--lavender" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 3" />
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Real-Time ML Inference</h3>
+          <p class="feature-card__text">
+            Pre-loaded Random Forest artifact delivers sub-second crop classification and true class-probability confidence scores.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="feature-card__icon feature-card__icon--sand" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 3v18h18" />
+              <path d="m19 9-5 5-4-4-3 3" />
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Personal Analytics Dashboard</h3>
+          <p class="feature-card__text">
+            At-a-glance statistics summarizing total soil analyses, top recommended crops, and recent activity trends.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="feature-card__icon feature-card__icon--terracotta" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Tailored Soil Suggestions</h3>
+          <p class="feature-card__text">
+            Compares your entered N, P, K, pH, and moisture metrics against each crop's dataset profile to highlight gaps.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="feature-card__icon feature-card__icon--sage" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Prediction Logbook</h3>
+          <p class="feature-card__text">
+            Browse, filter, and revisit every past recommendation with full timestamped input summaries and crop metadata.
+          </p>
+        </article>
+
+        <article class="card reveal">
+          <div class="feature-card__icon feature-card__icon--lavender" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <path d="M12 18h.01" />
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Field-Ready Responsiveness</h3>
+          <p class="feature-card__text">
+            Designed with clean spacing and readable typography so forms and insights adapt smoothly across desktop and mobile.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       MACHINE LEARNING EXPLANATION SECTION
+       =================================================================== -->
+  <section id="ml-engine" class="section section--dark">
+    <div class="container ml-grid">
+      <div class="reveal">
+        <span class="eyebrow" style="color: var(--color-sand);">Explainable Machine Learning</span>
+        <h2 class="section-title">How Random Forest Learns from {{ ml_summary.dataset_rows }} Field Samples.</h2>
+        <p class="ml-lead">
+          Instead of relying on a single rigid rule, a <strong>Random Forest Classifier</strong> builds 100 diverse decision trees on subsets of real agricultural records. When you submit your soil readings, every tree votes for the most compatible crop—producing reliable predictions even when climate and nutrient factors interact non-linearly.
+        </p>
+
+        <div class="ml-kpi-row tabular-nums">
+          <div class="ml-kpi">
+            <div class="ml-kpi__val">{{ ml_summary.test_accuracy_pct }}%</div>
+            <div class="ml-kpi__label">Holdout Accuracy (440 samples)</div>
+          </div>
+          <div class="ml-kpi">
+            <div class="ml-kpi__val">{{ ml_summary.cv_accuracy_pct }}%</div>
+            <div class="ml-kpi__label">5-Fold CV Accuracy</div>
+          </div>
+          <div class="ml-kpi">
+            <div class="ml-kpi__val">{{ ml_summary.f1_macro_pct }}%</div>
+            <div class="ml-kpi__label">Macro F1 Score</div>
+          </div>
+        </div>
+
+        <p style="font-size: var(--text-xs); color: var(--ink-on-dark-muted);">
+          Metrics above are measured directly from our trained model artifact on the genuine Kaggle Crop Recommendation dataset (2,200 rows, 22 crops, 80/20 stratified split).
+        </p>
+      </div>
+
+      <div class="ml-panel reveal">
+        <div class="ml-panel__header">
+          <h3 class="ml-panel__title">Learned Feature Importance</h3>
+          <span class="pill pill--lavender">Live Model Metadata</span>
+        </div>
+
+        <div class="importance-list tabular-nums">
+          {% for item in ml_summary.importances %}
+          <div class="importance-item">
+            <div class="importance-item__row">
+              <span class="importance-item__name">{{ item.name }}</span>
+              <span class="importance-item__pct">{{ item.pct }}%</span>
+            </div>
+            <div class="importance-bar" role="progressbar" aria-valuenow="{{ item.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ item.name }} importance">
+              <div class="importance-bar__fill" style="width: {{ [item.pct * 3.5, 100]|min }}%;"></div>
+            </div>
+          </div>
+          {% else %}
+          <p style="color: var(--ink-on-dark-muted); font-size: var(--text-sm);">
+            Run <code>python -m ml.train</code> to populate live model feature importances.
+          </p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

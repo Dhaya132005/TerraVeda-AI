@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History — TerraVeda AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="workspace-page">
+  <div class="container">
+    <div class="page-intro" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: var(--space-6);">
+      <div>
+        <span class="eyebrow">Field Logbook</span>
+        <h1 style="font-size: var(--text-3xl); margin-bottom: 0.35rem;">Prediction History</h1>
+        <p style="color: var(--ink-secondary); max-width: 60ch;">
+          Search, filter, and revisit any previous crop recommendation along with its entered soil metrics and full agronomic report.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta btn--sm">New Prediction</a>
+        <a href="{{ url_for('crop.dashboard') }}" class="btn btn--ghost btn--sm">Dashboard</a>
+      </div>
+    </div>
+
+    <!-- Search & Filter Toolbar -->
+    <div class="filter-toolbar">
+      <form method="GET" action="{{ url_for('crop.history') }}" class="filter-form">
+        <div class="field-group">
+          <label for="history-search" class="field-label">Search Predictions</label>
+          <input
+            id="history-search"
+            name="q"
+            type="search"
+            value="{{ filters.q }}"
+            placeholder="Search by crop name, botanical name, category, or date..."
+            class="field-input"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="history-crop" class="field-label">Filter by Crop</label>
+          <select id="history-crop" name="crop" class="field-input">
+            <option value="all" {% if filters.crop == "all" %}selected{% endif %}>All Crops ({{ history.total_count }})</option>
+            {% for crop in history.available_crops %}
+              <option value="{{ crop.key }}" {% if filters.crop == crop.key %}selected{% endif %}>
+                {{ crop.display_name }} ({{ crop.count }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="history-sort" class="field-label">Sort By</label>
+          <select id="history-sort" name="sort" class="field-input">
+            <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest First</option>
+            <option value="oldest" {% if filters.sort == "oldest" %}selected{% endif %}>Oldest First</option>
+            <option value="highest_confidence" {% if filters.sort == "highest_confidence" %}selected{% endif %}>Highest Confidence</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn btn--primary btn--sm">Apply</button>
+          {% if filters.q or filters.crop != "all" or filters.sort != "newest" %}
+            <a href="{{ url_for('crop.history') }}" class="btn btn--ghost btn--sm">Reset</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="history-meta-bar tabular-nums">
+      <span>
+        Showing <strong>{{ history.filtered_count }}</strong> of <strong>{{ history.total_count }}</strong> saved {{ "prediction" if history.total_count == 1 else "predictions" }}
+      </span>
+    </div>
+
+    {% if history["items"] %}
+      <div class="history-table-wrap tabular-nums">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Recommended Crop</th>
+              <th>Date Logged</th>
+              <th>Soil N-P-K (kg/ha)</th>
+              <th>Climate &amp; pH</th>
+              <th>Confidence</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in history["items"] %}
+              <tr>
+                <td>
+                  <div class="history-crop-cell">
+                    <div class="activity-thumb">
+                      <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.display_name }}" />
+                    </div>
+                    <div>
+                      <div class="history-crop-name">{{ item.display_name }}</div>
+                      <div class="history-crop-botanical">{{ item.botanical_name }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td data-label="Date">{{ item.formatted_date }}</td>
+                <td data-label="Soil N-P-K">
+                  <strong>{{ item.inputs.N|round(0)|int }}</strong> /
+                  <strong>{{ item.inputs.P|round(0)|int }}</strong> /
+                  <strong>{{ item.inputs.K|round(0)|int }}</strong>
+                </td>
+                <td data-label="Climate &amp; pH">
+                  pH {{ item.inputs.ph }} &middot; {{ item.inputs.temperature }}°C &middot; {{ item.inputs.humidity }}% &middot; {{ item.inputs.rainfall }} mm
+                </td>
+                <td data-label="Confidence">
+                  <span class="pill pill--lavender">{{ item.confidence_pct }}%</span>
+                </td>
+                <td>
+                  <a href="{{ url_for('crop.prediction_result', prediction_id=item.id) }}" class="btn btn--ghost btn--sm">
+                    View Details
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif history.total_count == 0 %}
+      <div class="empty-state">
+        <h2 class="empty-state__title">Your Prediction History Is Empty</h2>
+        <p class="empty-state__desc">
+          Once you run a crop recommendation, every result and its seven soil/climate inputs will be saved here automatically.
+        </p>
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta">Make Your First Prediction</a>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2 class="empty-state__title">No Matching Predictions Found</h2>
+        <p class="empty-state__desc">
+          Try clearing your search terms or selecting “All Crops” to see all {{ history.total_count }} saved records.
+        </p>
+        <a href="{{ url_for('crop.history') }}" class="btn btn--ghost">Clear Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

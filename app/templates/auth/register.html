@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Registration — TerraVeda AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-shell">
+      <aside class="auth-aside" aria-label="Registration benefits">
+        <img
+          src="{{ url_for('static', filename='images/hero/hero-terrace.jpg') }}"
+          alt="Sunlit terraced farmland"
+          class="auth-aside__bg"
+        />
+        <div class="auth-aside__overlay" aria-hidden="true"></div>
+
+        <div class="auth-aside__content">
+          <span class="pill pill--sand">New Farmer Account</span>
+          <h1 class="auth-aside__title">Cultivate With <em>Verified</em> Intelligence.</h1>
+          <p class="auth-aside__desc">
+            Create your free TerraVeda AI account to track soil profiles, run crop recommendations, and build a seasonal logbook for your land.
+          </p>
+        </div>
+
+        <div class="auth-aside__card">
+          <p class="auth-aside__quote">
+            “22 crop classes, 7 field parameters, and transparent Random Forest insights tailored to your soil.”
+          </p>
+          <div class="auth-aside__meta">Private &amp; Password-Protected Workspace</div>
+        </div>
+      </aside>
+
+      <div class="auth-panel">
+        <div class="auth-panel__header">
+          <span class="eyebrow">Get Started</span>
+          <h2 class="auth-panel__title">Create Farmer Account</h2>
+          <p class="auth-panel__subtitle">
+            Register with your details below. Phone number is optional.
+          </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <div class="field-group">
+            <label for="name" class="field-label">Farmer Name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              value="{{ form_data.get('name', '') }}"
+              placeholder="e.g., Aarav Patel"
+              class="field-input {% if errors.get('name') %}is-invalid{% endif %}"
+            />
+            {% if errors.get("name") %}
+              <span class="field-error">{{ errors["name"] }}</span>
+            {% endif %}
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="email" class="field-label">Email Address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                value="{{ form_data.get('email', '') }}"
+                placeholder="farmer@example.com"
+                class="field-input {% if errors.get('email') %}is-invalid{% endif %}"
+              />
+              {% if errors.get("email") %}
+                <span class="field-error">{{ errors["email"] }}</span>
+              {% endif %}
+            </div>
+
+            <div class="field-group">
+              <label for="phone" class="field-label">
+                Phone Number <span class="field-optional">(Optional)</span>
+              </label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                value="{{ form_data.get('phone', '') }}"
+                placeholder="+91 98765 43210"
+                class="field-input {% if errors.get('phone') %}is-invalid{% endif %}"
+              />
+              {% if errors.get("phone") %}
+                <span class="field-error">{{ errors["phone"] }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="password" class="field-label">Password</label>
+            <div class="input-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                required
+                placeholder="Minimum 8 characters with letters &amp; numbers"
+                class="field-input field-input--with-toggle {% if errors.get('password') %}is-invalid{% endif %}"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-password="password"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg data-eye-open width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg data-eye-closed style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              </button>
+            </div>
+            {% if errors.get("password") %}
+              <span class="field-error">{{ errors["password"] }}</span>
+            {% else %}
+              <span class="field-hint">Use at least 8 characters including a letter and a number.</span>
+            {% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="confirm_password" class="field-label">Confirm Password</label>
+            <div class="input-wrap">
+              <input
+                id="confirm_password"
+                name="confirm_password"
+                type="password"
+                autocomplete="new-password"
+                required
+                data-match-source="password"
+                data-match-hint="confirm-match-hint"
+                placeholder="Re-enter your password"
+                class="field-input field-input--with-toggle {% if errors.get('confirm_password') %}is-invalid{% endif %}"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-password="confirm_password"
+                aria-label="Show confirm password"
+                aria-pressed="false"
+              >
+                <svg data-eye-open width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg data-eye-closed style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                  <line x1="2" y1="2" x2="22" y2="22" />
+                </svg>
+              </button>
+            </div>
+            {% if errors.get("confirm_password") %}
+              <span class="field-error">{{ errors["confirm_password"] }}</span>
+            {% else %}
+              <span id="confirm-match-hint" class="field-hint"></span>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn--terracotta auth-form__submit">
+            Create Account
+          </button>
+        </form>
+
+        <div class="auth-panel__footer">
+          Already registered?
+          <a href="{{ url_for('auth.login') }}" class="auth-link">Sign in here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — TerraVeda AI{% endblock %}
+
+{% block content %}
+<section class="error-section">
+  <div class="container" style="max-width: 560px;">
+    <div class="error-code">404</div>
+    <h1 class="section-title" style="margin-bottom: var(--space-3);">Field Path Not Found</h1>
+    <p class="section-subtitle" style="margin-bottom: var(--space-6);">
+      The page you are looking for does not exist yet or may belong to an upcoming development stage.
+    </p>
+    <a href="{{ url_for('main.landing') }}" class="btn btn--primary">Return to Landing Page</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Recommendation Form — TerraVeda AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/crop.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="crop-page">
+  <div class="container">
+    <div class="page-intro">
+      <div>
+        <span class="eyebrow eyebrow--ai">Random Forest Inference</span>
+        <h1 class="page-intro__title">Soil &amp; Climate Crop Analysis</h1>
+        <p class="page-intro__desc">
+          Enter your seven agricultural field measurements below. Our trained Random Forest Classifier will recommend the best-suited crop and compare your soil profile against real dataset benchmarks.
+        </p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{{ url_for('crop.dashboard') }}" class="btn btn--ghost btn--sm">Dashboard</a>
+        <a href="{{ url_for('crop.history') }}" class="btn btn--ghost btn--sm">History</a>
+      </div>
+    </div>
+
+    <!-- Sample Field Presets -->
+    <div class="preset-bar">
+      <span class="preset-bar__label">Quick Test Presets</span>
+      <div class="preset-bar__actions">
+        {% for preset in presets %}
+          <button
+            type="button"
+            class="preset-chip"
+            data-preset-values='{{ preset["params"] | tojson }}'
+          >
+            {{ preset.label }}<span>&middot; {{ preset.subtitle }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form id="crop-predict-form" method="POST" action="{{ url_for('crop.predict') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <div class="predict-layout">
+        <!-- Group 1: Soil Nutrients & Chemistry -->
+        <article class="param-card">
+          <div class="param-card__header">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 0.2rem;">Group 01</span>
+              <h2 class="param-card__title">Soil Macronutrients &amp; pH</h2>
+            </div>
+            <span class="pill pill--sand">4 Inputs</span>
+          </div>
+
+          <div class="param-grid">
+            {% for field in soil_fields %}
+              <div class="field-group">
+                <label for="param_{{ field.key }}" class="field-label">{{ field.label }}</label>
+                <div class="input-unit-wrap">
+                  <input
+                    id="param_{{ field.key }}"
+                    name="{{ field.key }}"
+                    type="number"
+                    step="{{ field.step }}"
+                    min="{{ field.min }}"
+                    max="{{ field.max }}"
+                    required
+                    data-unit="{{ field.unit }}"
+                    data-label="{{ field.label }}"
+                    value="{{ form_data.get(field.key, '') }}"
+                    placeholder="{{ field.placeholder }}"
+                    class="field-input field-input--unit {% if errors.get(field.key) %}is-invalid{% endif %}"
+                  />
+                  <span class="unit-badge">{{ field.unit }}</span>
+                </div>
+                <span id="err_{{ field.key }}" class="field-error">{{ errors.get(field.key, '') }}</span>
+                <span class="field-hint">Allowed range: {{ field.min|int if field.min == field.min|int else field.min }}–{{ field.max|int if field.max == field.max|int else field.max }} {{ field.unit }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <!-- Group 2: Local Climate & Water -->
+        <article class="param-card">
+          <div class="param-card__header">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 0.2rem;">Group 02</span>
+              <h2 class="param-card__title">Climate &amp; Moisture</h2>
+            </div>
+            <span class="pill pill--sage">3 Inputs</span>
+          </div>
+
+          <div class="param-grid param-grid--three">
+            {% for field in climate_fields %}
+              <div class="field-group">
+                <label for="param_{{ field.key }}" class="field-label">{{ field.label }}</label>
+                <div class="input-unit-wrap">
+                  <input
+                    id="param_{{ field.key }}"
+                    name="{{ field.key }}"
+                    type="number"
+                    step="{{ field.step }}"
+                    min="{{ field.min }}"
+                    max="{{ field.max }}"
+                    required
+                    data-unit="{{ field.unit }}"
+                    data-label="{{ field.label }}"
+                    value="{{ form_data.get(field.key, '') }}"
+                    placeholder="{{ field.placeholder }}"
+                    class="field-input field-input--unit {% if errors.get(field.key) %}is-invalid{% endif %}"
+                  />
+                  <span class="unit-badge">{{ field.unit }}</span>
+                </div>
+                <span id="err_{{ field.key }}" class="field-error">{{ errors.get(field.key, '') }}</span>
+                <span class="field-hint">Allowed range: {{ field.min|int if field.min == field.min|int else field.min }}–{{ field.max|int if field.max == field.max|int else field.max }} {{ field.unit }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+      </div>
+
+      <div class="predict-submit-bar">
+        <div class="predict-submit-bar__note">
+          Predictions are computed live using your trained 100-tree Random Forest artifact and saved automatically to your profile history.
+        </div>
+        <button id="predict-submit-btn" type="submit" class="btn btn--terracotta">
+          Predict Crop
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/prediction_form.js') }}"></script>
+{% endblock %}

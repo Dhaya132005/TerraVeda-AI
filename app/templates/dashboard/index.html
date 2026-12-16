@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard — TerraVeda AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<section class="workspace-page">
+  <div class="container">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div>
+        <span class="eyebrow" style="color: var(--color-sand); margin-bottom: 0.3rem;">Farmer Workspace</span>
+        <h1 class="welcome-banner__title">Welcome back, {{ farmer.name }}</h1>
+        <p class="welcome-banner__sub">
+          {% if farmer.farm_location %}
+            {{ farmer.farm_location }} &middot;
+          {% endif %}
+          Monitor your soil nutrient analyses, review recommended crops, and start a new Random Forest prediction anytime.
+        </p>
+      </div>
+      <div class="welcome-banner__actions">
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta">
+          New Crop Prediction
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a href="{{ url_for('crop.history') }}" class="btn btn--ghost" style="color: var(--color-ivory); border-color: var(--border-on-dark);">
+          View History
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Analytics Cards -->
+    <div class="kpi-grid tabular-nums">
+      <article class="kpi-card">
+        <div class="kpi-card__label">Total Predictions</div>
+        <div class="kpi-card__val">{{ summary.total_predictions }}</div>
+        <div class="kpi-card__meta">
+          Across {{ summary.unique_crops_count }} unique crop {{ "class" if summary.unique_crops_count == 1 else "classes" }}
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-card--terracotta">
+        <div class="kpi-card__label">Top Recommended Crop</div>
+        <div class="kpi-card__val" style="font-size: 1.85rem;">
+          {{ summary.top_crop.display_name if summary.top_crop else "—" }}
+        </div>
+        <div class="kpi-card__meta">
+          {% if summary.top_crop %}
+            Recommended {{ summary.top_crop.count }} {{ "time" if summary.top_crop.count == 1 else "times" }}
+          {% else %}
+            Run your first analysis to populate
+          {% endif %}
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-card--sand">
+        <div class="kpi-card__label">Average Soil pH Logged</div>
+        <div class="kpi-card__val">{{ summary.avg_ph if summary.avg_ph is not none else "—" }}</div>
+        <div class="kpi-card__meta">
+          {% if summary.avg_npk %}
+            Avg N-P-K: {{ summary.avg_npk.N }} / {{ summary.avg_npk.P }} / {{ summary.avg_npk.K }}
+          {% else %}
+            No soil readings logged yet
+          {% endif %}
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-card--lavender">
+        <div class="kpi-card__label">Avg. Model Confidence</div>
+        <div class="kpi-card__val">
+          {% if summary.avg_confidence_pct is not none %}
+            {{ summary.avg_confidence_pct }}%
+          {% else %}
+            —
+          {% endif %}
+        </div>
+        <div class="kpi-card__meta">Random Forest probability score</div>
+      </article>
+    </div>
+
+    {% if summary.total_predictions > 0 %}
+      <!-- Analytics Charts -->
+      <div class="dash-charts-grid">
+        <article class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <h2 class="dash-panel__title">Crop Recommendation Mix</h2>
+              <p class="dash-panel__sub">Distribution across your saved analyses</p>
+            </div>
+            <span class="pill pill--sage">Summary</span>
+          </div>
+          <div class="dash-chart-wrap">
+            <canvas id="cropDistributionChart" aria-label="Crop recommendation distribution chart"></canvas>
+          </div>
+        </article>
+
+        <article class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <h2 class="dash-panel__title">Soil Nutrient Readings Over Time</h2>
+              <p class="dash-panel__sub">Recent N, P, and K inputs (up to last 8 entries)</p>
+            </div>
+            <span class="pill pill--lavender">N · P · K</span>
+          </div>
+          <div class="dash-chart-wrap">
+            <canvas id="nutrientTrendChart" aria-label="Soil nutrient trend chart"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recent Activity -->
+      <article class="dash-panel">
+        <div class="dash-panel__head">
+          <div>
+            <h2 class="dash-panel__title">Recent Activity</h2>
+            <p class="dash-panel__sub">Your latest five crop recommendation reports</p>
+          </div>
+          <a href="{{ url_for('crop.history') }}" class="btn btn--ghost btn--sm">View All History</a>
+        </div>
+
+        <div class="activity-list tabular-nums">
+          {% for item in summary.recent_predictions %}
+            <div class="activity-item">
+              <div class="activity-thumb">
+                <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.display_name }}" />
+              </div>
+              <div>
+                <div class="activity-crop">{{ item.display_name }}</div>
+                <div class="activity-date">{{ item.formatted_date }}</div>
+              </div>
+              <div class="activity-params">
+                N-P-K: <strong>{{ item.inputs.N|round(0)|int }}-{{ item.inputs.P|round(0)|int }}-{{ item.inputs.K|round(0)|int }}</strong>
+                &middot; pH <strong>{{ item.inputs.ph }}</strong>
+                &middot; Rain <strong>{{ item.inputs.rainfall }} mm</strong>
+              </div>
+              <span class="pill pill--lavender">{{ item.confidence_pct }}%</span>
+              <a href="{{ url_for('crop.prediction_result', prediction_id=item.id) }}" class="btn btn--ghost btn--sm">
+                View Report
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+    {% else %}
+      <!-- Clean Empty State -->
+      <div class="empty-state">
+        <span class="pill pill--lavender" style="margin-bottom: var(--space-3);">Ready to Begin</span>
+        <h2 class="empty-state__title">No Crop Analyses Recorded Yet</h2>
+        <p class="empty-state__desc">
+          Enter your seven soil nutrient and climate parameters to receive your first Random Forest crop recommendation, tailored agronomic advice, and interactive visualizations.
+        </p>
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta">Run Your First Crop Prediction</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script id="dashboard-chart-payload" type="application/json">{{ summary.chart_payload | tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard_charts.js') }}"></script>
+{% endblock %}

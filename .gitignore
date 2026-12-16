@@ -1,0 +1,21 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+
+# Early-stage runtime data store & local pre-MySQL backups
+data/local_store/
+data/backups/
+
+# IDE / OS metadata
+.DS_Store
+Thumbs.db

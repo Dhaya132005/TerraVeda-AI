@@ -1,0 +1,90 @@
+<header class="navbar">
+  <div class="container navbar__inner">
+    <a href="{{ url_for('main.landing') }}" class="brand" aria-label="TerraVeda AI Home">
+      <span class="brand__mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">TerraVeda AI</span>
+        <span class="brand__tag">Crop Intelligence</span>
+      </span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        {% if current_user %}
+          <li><a class="nav-link" href="{{ url_for('crop.dashboard') }}">Dashboard</a></li>
+          <li><a class="nav-link" href="{{ url_for('crop.predict') }}">Predict Crop</a></li>
+          <li><a class="nav-link" href="{{ url_for('crop.history') }}">History</a></li>
+          <li><a class="nav-link" href="{{ url_for('auth.profile') }}">Profile</a></li>
+        {% else %}
+          <li><a class="nav-link" href="{{ url_for('main.landing') }}#overview">Overview</a></li>
+          <li><a class="nav-link" href="{{ url_for('main.landing') }}#how-it-works">How It Works</a></li>
+          <li><a class="nav-link" href="{{ url_for('main.landing') }}#features">Features</a></li>
+          <li><a class="nav-link" href="{{ url_for('main.landing') }}#ml-engine">ML Model</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      {% if current_user %}
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta btn--sm">New Prediction</a>
+        <form method="POST" action="{{ url_for('auth.logout') }}" style="display: inline;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn--primary btn--sm">Sign Out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn--ghost btn--sm">
+          Sign In
+        </a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn--primary btn--sm">
+          Get Started
+        </a>
+      {% endif %}
+    </div>
+
+    <button
+      id="nav-toggle"
+      class="nav-toggle"
+      type="button"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation">
+    <ul class="mobile-menu__links">
+      {% if current_user %}
+        <li><a class="nav-link" href="{{ url_for('crop.dashboard') }}">Dashboard</a></li>
+        <li><a class="nav-link" href="{{ url_for('crop.predict') }}">Predict Crop</a></li>
+        <li><a class="nav-link" href="{{ url_for('crop.history') }}">History</a></li>
+        <li><a class="nav-link" href="{{ url_for('auth.profile') }}">Profile ({{ current_user.name }})</a></li>
+      {% else %}
+        <li><a class="nav-link" href="{{ url_for('main.landing') }}#overview">Overview</a></li>
+        <li><a class="nav-link" href="{{ url_for('main.landing') }}#how-it-works">How It Works</a></li>
+        <li><a class="nav-link" href="{{ url_for('main.landing') }}#features">Features</a></li>
+        <li><a class="nav-link" href="{{ url_for('main.landing') }}#ml-engine">ML Model</a></li>
+      {% endif %}
+    </ul>
+    <div class="mobile-menu__actions">
+      {% if current_user %}
+        <a href="{{ url_for('crop.predict') }}" class="btn btn--terracotta btn--sm">New Prediction</a>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn--primary btn--sm" style="width: 100%;">Sign Out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn--ghost btn--sm">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn--primary btn--sm">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
